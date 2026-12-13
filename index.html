@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テスト</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #f5f6f8;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", sans-serif;
+  color: #222;
+}
+main {
+  max-width: 480px;
+  margin: 24px auto;
+  padding: 28px 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px #0000000d;
+}
+h1 {
+  margin: 0 0 28px;
+  text-align: center;
+  font-size: 26px;
+}
+label {
+  display: block;
+  font-weight: bold;
+  margin: 20px 0 8px;
+}
+.required {
+  color: #c62828;
+  font-size: 12px;
+  margin-left: 8px;
+}
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  background: white;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 28px;
+  border: none;
+  border-radius: 6px;
+  background: #2463eb;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+#message {
+  margin-top: 20px;
+  line-height: 1.8;
+  text-align: center;
+}
+.success { color: #16803c; }
+.error { color: #c62828; }
+</style>
+</head>
+<body>
+<main>
+  <h1>テスト</h1>
+  <form id="form">
+    <label for="name">
+      名前<span class="required">必須</span>
+    </label>
+    <input id="name" name="name"
+      type="text" maxlength="100"
+      autocomplete="name"
+      placeholder="お名前を入力"
+      required>
+
+    <label for="area">
+      所属<span class="required">必須</span>
+    </label>
+    <select id="area" name="area" required>
+      <option value="">選択してください</option>
+      <option value="東京">東京</option>
+      <option value="京都">京都</option>
+      <option value="大阪">大阪</option>
+      <option value="姫路">姫路</option>
+      <option value="広島">広島</option>
+      <option value="博多">博多</option>
+    </select>
+
+    <button id="submit" type="submit">
+      申し込む
+    </button>
+  </form>
+  <div id="message" role="status"></div>
+</main>
+
+<script>
+const endpoint =
+  'https://testform.chapel737.workers.dev';
+
+const form = document.getElementById('form');
+const button = document.getElementById('submit');
+const message = document.getElementById('message');
+
+let submissionId = crypto.randomUUID();
+let previousData = null;
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (button.disabled) return;
+
+  const name = document.getElementById('name').value.trim();
+  const area = document.getElementById('area').value;
+
+  if (!name || !area) {
+    message.className = 'error';
+    message.textContent = '名前と所属を入力してください。';
+    return;
+  }
+
+  const currentData = JSON.stringify({name, area});
+
+  if (previousData && previousData !== currentData) {
+    submissionId = crypto.randomUUID();
+  }
+
+  previousData = currentData;
+
+  button.disabled = true;
+  button.textContent = '送信中…';
+  message.className = '';
+  message.textContent = '申し込みを処理しています。';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8'
+      },
+      body: JSON.stringify({
+        name,
+        area,
+        id: submissionId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error('送信失敗');
+    }
+
+    form.hidden = true;
+    message.className = 'success';
+    message.textContent =
+      'お申し込みが完了しました。ありがとうございます。';
+
+  } catch (error) {
+    message.className = 'error';
+    message.textContent =
+      '申し込みを確認できませんでした。もう一度送信してください。';
+
+    button.disabled = false;
+    button.textContent = '再送信する';
+  }
+});
+</script>
+</body>
+</html>
