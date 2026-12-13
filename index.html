@@ -55,6 +55,50 @@ input[type="text"], select {
   background: white;
 }
 
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 24px 0 0;
+}
+
+legend {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.attendance-options {
+  display: flex;
+  gap: 12px;
+}
+
+.attendance-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  padding: 18px 10px;
+  margin: 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.attendance-option:has(input:checked) {
+  border-color: #2463eb;
+  background: #eef4ff;
+  color: #2463eb;
+}
+
+.attendance-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #2463eb;
+}
+
 .confirmation {
   display: flex;
   align-items: center;
@@ -113,6 +157,7 @@ button:disabled {
 
 <body>
 <main>
+
   <h1>テスト</h1>
 
   <form id="form">
@@ -145,6 +190,36 @@ button:disabled {
       <option value="博多">博多</option>
     </select>
 
+    <fieldset>
+      <legend>
+        出欠<span class="required">必須</span>
+      </legend>
+
+      <div class="attendance-options">
+
+        <label class="attendance-option">
+          <input
+            type="radio"
+            name="attendance"
+            value="出席"
+            required
+          >
+          出席
+        </label>
+
+        <label class="attendance-option">
+          <input
+            type="radio"
+            name="attendance"
+            value="欠席"
+            required
+          >
+          欠席
+        </label>
+
+      </div>
+    </fieldset>
+
     <label class="confirmation" for="confirmation">
       <input
         type="checkbox"
@@ -158,12 +233,17 @@ button:disabled {
     </label>
 
     <button id="submit" type="submit" disabled>
-      申し込む
+      回答する
     </button>
 
   </form>
 
-  <div id="message" role="status" aria-live="polite"></div>
+  <div
+    id="message"
+    role="status"
+    aria-live="polite"
+  ></div>
+
 </main>
 
 <script>
@@ -174,16 +254,32 @@ const form = document.getElementById('form');
 const button = document.getElementById('submit');
 const message = document.getElementById('message');
 const confirmation = document.getElementById('confirmation');
+const nameInput = document.getElementById('name');
+const areaInput = document.getElementById('area');
 
 let submissionId = crypto.randomUUID();
 let previousData = null;
 let sending = false;
 
-function updateButton() {
-  button.disabled = !confirmation.checked || sending;
+function getAttendance() {
+  const selected = document.querySelector(
+    'input[name="attendance"]:checked'
+  );
+
+  return selected ? selected.value : '';
 }
 
-confirmation.addEventListener('change', updateButton);
+function updateButton() {
+  button.disabled =
+    sending ||
+    !nameInput.value.trim() ||
+    !areaInput.value ||
+    !getAttendance() ||
+    !confirmation.checked;
+}
+
+form.addEventListener('input', updateButton);
+form.addEventListener('change', updateButton);
 
 updateButton();
 
@@ -192,39 +288,43 @@ form.addEventListener('submit', async (e) => {
 
   if (sending) return;
 
-  const name = document.getElementById('name').value.trim();
-  const area = document.getElementById('area').value;
+  const name = nameInput.value.trim();
+  const area = areaInput.value;
+  const attendance = getAttendance();
+  const confirmed = confirmation.checked;
 
-  if (!name || !area) {
+  if (!name || !area || !attendance || !confirmed) {
     message.className = 'error';
     message.textContent =
-      '名前と所属を入力してください。';
+      'すべての必須項目を入力してください。';
     return;
   }
 
-  if (!confirmation.checked) {
-    message.className = 'error';
-    message.textContent =
-      '本人による申し込みであることを確認してください。';
-    return;
-  }
-
-  const currentData = JSON.stringify({name, area});
+  const currentData = JSON.stringify({
+    name,
+    area,
+    attendance,
+    confirmed
+  });
 
   if (previousData && previousData !== currentData) {
     submissionId = crypto.randomUUID();
   }
 
   previousData = currentData;
-
   sending = true;
-  confirmation.disabled = true;
+
+  const fields = form.querySelectorAll('input, select');
+
+  fields.forEach(field => {
+    field.disabled = true;
+  });
+
   updateButton();
 
   button.textContent = '送信中…';
   message.className = '';
-  message.textContent =
-    '申し込みを処理しています。';
+  message.textContent = '回答を送信しています。';
 
   try {
     const response = await fetch(endpoint, {
@@ -235,6 +335,8 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         name,
         area,
+        attendance,
+        confirmed,
         id: submissionId
       })
     });
@@ -249,17 +351,21 @@ form.addEventListener('submit', async (e) => {
 
     message.className = 'success';
     message.textContent =
-      'お申し込みが完了しました。ありがとうございます。';
+      'ご回答ありがとうございました。';
 
-  } catch (error) {
+  } catch(error) {
     message.className = 'error';
     message.textContent =
-      '申し込みを確認できませんでした。もう一度送信してください。';
+      '回答を確認できませんでした。もう一度送信してください。';
 
     sending = false;
-    confirmation.disabled = false;
+
+    fields.forEach(field => {
+      field.disabled = false;
+    });
 
     button.textContent = '再送信する';
+
     updateButton();
   }
 });
