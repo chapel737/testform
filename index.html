@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>テスト</title>
+<title>波長会2027</title>
 
 <style>
 * {
@@ -44,6 +45,13 @@ label {
   color: #c62828;
   font-size: 12px;
   margin-left: 8px;
+}
+
+.note {
+  font-size: 13px;
+  color: #666;
+  margin: 0 0 10px;
+  line-height: 1.6;
 }
 
 input[type="text"], select {
@@ -158,12 +166,12 @@ button:disabled {
 <body>
 <main>
 
-  <h1>テスト</h1>
+  <h1>波長会2027</h1>
 
   <form id="form">
 
     <label for="name">
-      名前<span class="required">必須</span>
+      エルラインの名前<span class="required">必須</span>
     </label>
 
     <input
@@ -171,14 +179,18 @@ button:disabled {
       name="name"
       type="text"
       maxlength="100"
-      autocomplete="name"
-      placeholder="お名前を入力"
+      autocomplete="nickname"
+      placeholder="エルラインの名前を入力"
       required
     >
 
     <label for="area">
       所属<span class="required">必須</span>
     </label>
+
+    <p class="note">
+      ※不明の方は最寄りのいこいで
+    </p>
 
     <select id="area" name="area" required>
       <option value="">選択してください</option>
