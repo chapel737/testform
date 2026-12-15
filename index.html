@@ -153,12 +153,140 @@ button:disabled {
   text-align: center;
 }
 
+#message:empty {
+  display: none;
+}
+
 .success {
   color: #16803c;
 }
 
 .error {
   color: #c62828;
+}
+
+/* 申し込み完了画面 */
+
+[hidden] {
+  display: none !important;
+}
+
+.complete-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.complete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  background: #16803c;
+  color: white;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.complete-title {
+  margin: 0 0 10px;
+  color: #16803c;
+  font-size: 24px;
+}
+
+.complete-message {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.receipt {
+  padding: 20px;
+  background: #f5f6f8;
+  border: 1px solid #e0e3e8;
+  border-radius: 10px;
+}
+
+.receipt-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.receipt-row {
+  padding: 14px 0;
+  border-top: 1px solid #ddd;
+}
+
+.receipt-row:last-child {
+  padding-bottom: 0;
+}
+
+.receipt-label {
+  margin-bottom: 6px;
+  color: #666;
+  font-size: 13px;
+}
+
+.receipt-value {
+  font-size: 20px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.receipt-attendance {
+  font-size: 26px;
+}
+
+.attending {
+  color: #16803c;
+}
+
+.absent {
+  color: #c62828;
+}
+
+.screenshot-guide {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+  text-align: center;
+}
+
+.camera-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 10px;
+  color: #666;
+}
+
+.screenshot-message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.8;
+}
+
+.screenshot-note {
+  margin: 12px 0 0;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 16px 12px;
+  }
+
+  main {
+    margin: 12px auto;
+    padding: 24px 20px;
+  }
 }
 </style>
 </head>
@@ -171,7 +299,7 @@ button:disabled {
   <form id="form">
 
     <label for="name">
-      エルラインのお名前<span class="required">必須</span>
+      エルラインの名前<span class="required">必須</span>
     </label>
 
     <input
@@ -180,7 +308,7 @@ button:disabled {
       type="text"
       maxlength="100"
       autocomplete="nickname"
-      placeholder="エルラインのお名前を入力"
+      placeholder="エルラインの名前を入力"
       required
     >
 
@@ -256,6 +384,110 @@ button:disabled {
     aria-live="polite"
   ></div>
 
+  <!-- 申し込み完了画面 -->
+
+  <section
+    id="complete"
+    aria-labelledby="complete-title"
+    hidden
+  >
+
+    <div class="complete-header">
+
+      <div class="complete-icon" aria-hidden="true">
+        &#10003;
+      </div>
+
+      <h2
+        id="complete-title"
+        class="complete-title"
+        tabindex="-1"
+      >
+        申し込み完了
+      </h2>
+
+      <p class="complete-message">
+        ご回答ありがとうございました。
+      </p>
+
+    </div>
+
+    <div class="receipt">
+
+      <h3 class="receipt-title">
+        申し込み内容
+      </h3>
+
+      <div class="receipt-row">
+
+        <div class="receipt-label">
+          エルラインの名前
+        </div>
+
+        <div
+          id="receipt-name"
+          class="receipt-value"
+        ></div>
+
+      </div>
+
+      <div class="receipt-row">
+
+        <div class="receipt-label">
+          所属
+        </div>
+
+        <div
+          id="receipt-area"
+          class="receipt-value"
+        ></div>
+
+      </div>
+
+      <div class="receipt-row">
+
+        <div class="receipt-label">
+          出欠
+        </div>
+
+        <div
+          id="receipt-attendance"
+          class="receipt-value receipt-attendance"
+        ></div>
+
+      </div>
+
+    </div>
+
+    <div class="screenshot-guide">
+
+      <svg
+        class="camera-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/>
+        <circle cx="12" cy="13" r="3"/>
+      </svg>
+
+      <p class="screenshot-message">
+        必要に応じて、スクリーンショットを撮影し、
+        申し込み内容を保存してください。
+      </p>
+
+      <p class="screenshot-note">
+        この画面を閉じると、申し込み内容は再表示できません。
+      </p>
+
+    </div>
+
+  </section>
+
 </main>
 
 <script>
@@ -268,6 +500,12 @@ const message = document.getElementById('message');
 const confirmation = document.getElementById('confirmation');
 const nameInput = document.getElementById('name');
 const areaInput = document.getElementById('area');
+
+const complete = document.getElementById('complete');
+const completeTitle = document.getElementById('complete-title');
+const receiptName = document.getElementById('receipt-name');
+const receiptArea = document.getElementById('receipt-area');
+const receiptAttendance = document.getElementById('receipt-attendance');
 
 let submissionId = crypto.randomUUID();
 let previousData = null;
@@ -294,6 +532,38 @@ form.addEventListener('input', updateButton);
 form.addEventListener('change', updateButton);
 
 updateButton();
+
+/* 申し込み完了画面を表示 */
+
+function showComplete(name, area, attendance) {
+
+  receiptName.textContent = name;
+  receiptArea.textContent = area;
+  receiptAttendance.textContent = attendance;
+
+  receiptAttendance.className =
+    'receipt-value receipt-attendance';
+
+  receiptAttendance.classList.add(
+    attendance === '出席' ? 'attending' : 'absent'
+  );
+
+  form.hidden = true;
+
+  message.textContent = '';
+  message.hidden = true;
+
+  complete.hidden = false;
+
+  completeTitle.focus({ preventScroll: true });
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'instant'
+  });
+}
+
+/* 回答送信処理 */
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -359,12 +629,6 @@ form.addEventListener('submit', async (e) => {
       throw new Error('送信失敗');
     }
 
-    form.hidden = true;
-
-    message.className = 'success';
-    message.textContent =
-      'ご回答ありがとうございました。';
-
   } catch(error) {
     message.className = 'error';
     message.textContent =
@@ -379,7 +643,14 @@ form.addEventListener('submit', async (e) => {
     button.textContent = '再送信する';
 
     updateButton();
+
+    return;
   }
+
+  /* 保存成功時のみ申し込み完了画面を表示 */
+
+  showComplete(name, area, attendance);
+
 });
 </script>
 </body>
